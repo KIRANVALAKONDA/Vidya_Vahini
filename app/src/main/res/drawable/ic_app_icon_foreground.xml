@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Centering the logo within the adaptive icon safe zone (72dp is 66% of 108dp) -->
+    <item
+        android:drawable="@drawable/play_store_512"
+        android:gravity="center"
+        android:width="72dp"
+        android:height="72dp" />
+</layer-list>
