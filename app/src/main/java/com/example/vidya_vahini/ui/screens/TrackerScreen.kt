@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,8 +38,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.example.vidya_vahini.ui.components.VVButton
 import com.example.vidya_vahini.ui.components.VVOutlinedButton
+import com.example.vidya_vahini.ui.components.UserAvatar
+import com.example.vidya_vahini.ui.responsive.rememberResponsiveLayoutConfig
 import com.example.vidya_vahini.ui.theme.*
 import com.example.vidya_vahini.ui.viewmodel.DataFreshness
 import com.example.vidya_vahini.ui.viewmodel.TrackerViewModel
@@ -56,6 +60,7 @@ fun TrackerScreen(
     val isBreakdown = viewModel.isBreakdown
     val breakdownReason = viewModel.breakdownReason
     val isTripCompleted = viewModel.isTripCompleted
+    val config = rememberResponsiveLayoutConfig()
 
     val heroBgColor by animateColorAsState(
         targetValue = if (isBreakdown) AlertRed else freshness.color,
@@ -82,11 +87,10 @@ fun TrackerScreen(
                 Column(
                     modifier = Modifier
                         .navigationBarsPadding()
-                        .padding(Spacing.xl),
+                        .padding(horizontal = config.horizontalPadding, vertical = Spacing.xl),
                     verticalArrangement = Arrangement.spacedBy(Spacing.lg)
                 ) {
                     if (isTripCompleted) {
-                        // Premium Safe Arrival Sharing Button using design tokens
                         VVButton(
                             text = "SHARE SAFE ARRIVAL",
                             onClick = {
@@ -145,7 +149,6 @@ fun TrackerScreen(
                         .statusBarsPadding()
                         .padding(bottom = Spacing.xxl)
                 ) {
-                    // Subtle Decorative Pattern Overlay
                     Canvas(modifier = Modifier.matchParentSize()) {
                         drawCircle(
                             color = White.copy(alpha = 0.05f),
@@ -158,7 +161,7 @@ fun TrackerScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                                .padding(horizontal = config.horizontalPadding, vertical = Spacing.sm),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             IconButton(
@@ -184,7 +187,6 @@ fun TrackerScreen(
 
                         Spacer(modifier = Modifier.height(Spacing.lg))
 
-                        // Animated ETA transition
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             AnimatedContent(
                                 targetState = viewModel.etaMinutes ?: 0,
@@ -196,7 +198,7 @@ fun TrackerScreen(
                                     text = if (viewModel.currentBusStopIndex < 0 || viewModel.userStopIndex == -1 || isBreakdown || isTripCompleted) "--" else "$eta",
                                     style = AppTextStyle.etaTime.copy(
                                         color = contentColor, 
-                                        fontSize = 110.sp,
+                                        fontSize = if (config.isLargeScreen) 120.sp else 92.sp,
                                         letterSpacing = (-4).sp
                                     )
                                 )
@@ -214,12 +216,11 @@ fun TrackerScreen(
 
                         Spacer(modifier = Modifier.height(Spacing.xxl))
 
-                        // Status Badge with Glassmorphism
                         Surface(
                             shape = RoundedCornerShape(CornerRadius.xl),
                             color = White.copy(alpha = 0.12f),
                             border = BorderStroke(1.dp, White.copy(alpha = 0.2f)),
-                            modifier = Modifier.padding(horizontal = Spacing.xl)
+                            modifier = Modifier.padding(horizontal = config.horizontalPadding)
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -227,6 +228,7 @@ fun TrackerScreen(
                             ) {
                                 UserAvatar(
                                     name = viewModel.pingUserName,
+                                    photoUrl = viewModel.pingUserPhoto,
                                     size = ComponentSize.avatarMd,
                                     borderColor = contentColor
                                 )
@@ -254,7 +256,7 @@ fun TrackerScreen(
                     modifier = Modifier
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
-                        .padding(Spacing.xl)
+                        .padding(horizontal = config.horizontalPadding, vertical = Spacing.xl)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -339,7 +341,7 @@ fun TrackerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            modifier = Modifier.size(ComponentSize.avatarXl),
+                            modifier = Modifier.size(ComponentSize.avatarLg),
                             shape = CircleShape,
                             color = White.copy(alpha = 0.2f)
                         ) {
@@ -660,22 +662,6 @@ private fun PingButton(onClick: () -> Unit, lastPingTime: Long, enabled: Boolean
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun UserAvatar(name: String, size: Dp, borderColor: Color) {
-    Surface(
-        modifier = Modifier.size(size).clip(CircleShape).border(StrokeWidth.medium, borderColor.copy(alpha = 0.4f), CircleShape),
-        color = White.copy(alpha = 0.2f)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = name.firstOrNull()?.toString()?.uppercase() ?: "?",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                color = borderColor
-            )
         }
     }
 }

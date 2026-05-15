@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.vidya_vahini.R
+import com.example.vidya_vahini.ui.responsive.rememberResponsiveLayoutConfig
 import com.example.vidya_vahini.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -32,6 +33,7 @@ import kotlinx.coroutines.launch
 fun SplashScreen(
     onSplashFinished: () -> Unit
 ) {
+    val config = rememberResponsiveLayoutConfig()
     val logoScale = remember { Animatable(0.6f) }
     val logoAlpha = remember { Animatable(0f) }
     val contentAlpha = remember { Animatable(0f) }
@@ -71,27 +73,28 @@ fun SplashScreen(
             ),
         contentAlignment = Alignment.Center
     ) {
-        // Decorative background elements for premium feel
+        // Decorative background elements
         Box(
             modifier = Modifier
-                .size(450.dp)
+                .size(if (config.isLargeScreen) 600.dp else 450.dp)
                 .offset(y = (-250).dp, x = 150.dp)
                 .background(PrimaryGreen.copy(alpha = 0.04f), CircleShape)
         )
         Box(
             modifier = Modifier
-                .size(350.dp)
+                .size(if (config.isLargeScreen) 500.dp else 350.dp)
                 .offset(y = 350.dp, x = (-200).dp)
                 .background(AccentAmber.copy(alpha = 0.04f), CircleShape)
         )
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = config.horizontalPadding)
         ) {
             Surface(
                 modifier = Modifier
-                    .size(180.dp)
+                    .size(if (config.isLargeScreen) 220.dp else 180.dp)
                     .scale(logoScale.value * pulseScale)
                     .alpha(logoAlpha.value)
                     .shadow(48.dp, CircleShape, spotColor = PrimaryGreen.copy(alpha = 0.3f)),
@@ -104,12 +107,12 @@ fun SplashScreen(
                     contentDescription = "Vidya-Vahini Logo",
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(28.dp),
+                        .padding(if (config.isLargeScreen) 36.dp else 28.dp),
                     contentScale = ContentScale.Fit
                 )
             }
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(if (config.isLargeScreen) 64.dp else 48.dp))
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -120,21 +123,23 @@ fun SplashScreen(
                     style = MaterialTheme.typography.displayMedium.copy(
                         fontWeight = FontWeight.Black,
                         color = PrimaryGreen,
-                        letterSpacing = (-1.5).sp
+                        letterSpacing = (-1.5).sp,
+                        fontSize = if (config.isLargeScreen) 64.sp else 45.sp
                     )
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Empowering Students Through\nReal-Time Rural Transit Tracking",
+                    text = "Empowering Rural Students Through\nReal-Time Transit Intelligence",
                     style = MaterialTheme.typography.bodyLarge.copy(
                         color = DarkTextSecondary,
                         textAlign = TextAlign.Center,
                         lineHeight = 28.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        fontSize = if (config.isLargeScreen) 22.sp else 16.sp
                     ),
-                    modifier = Modifier.padding(horizontal = 48.dp)
+                    modifier = Modifier.widthIn(max = 600.dp)
                 )
             }
         }
@@ -148,7 +153,7 @@ fun SplashScreen(
             ),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 64.dp)
+                .padding(bottom = if (config.isLargeScreen) 80.dp else 64.dp)
                 .alpha(contentAlpha.value)
         )
     }

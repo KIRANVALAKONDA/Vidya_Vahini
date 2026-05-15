@@ -7,8 +7,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,12 +29,16 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+import com.example.vidya_vahini.ui.components.UserAvatar
+import com.example.vidya_vahini.ui.responsive.rememberResponsiveLayoutConfig
 import com.example.vidya_vahini.ui.theme.*
 import com.example.vidya_vahini.ui.viewmodel.RouteInfo
 import com.example.vidya_vahini.ui.viewmodel.TrackerViewModel
@@ -46,7 +52,9 @@ fun DashboardScreen(
     val user = viewModel.repository.getUser()
     val fullName = user?.displayName ?: "Student"
     val firstName = fullName.split(" ").firstOrNull() ?: "Student"
+    val photoUrl = user?.photoUrl?.toString()
     val routes = viewModel.myRoutes
+    val config = rememberResponsiveLayoutConfig()
 
     var selectedId by remember { mutableStateOf(routes.firstOrNull()?.id ?: "") }
     var visible by remember { mutableStateOf(false) }
@@ -75,7 +83,7 @@ fun DashboardScreen(
                         )
                     )
                     .statusBarsPadding()
-                    .padding(horizontal = Spacing.xl, vertical = Spacing.lg)
+                    .padding(horizontal = config.horizontalPadding, vertical = Spacing.lg)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -83,21 +91,13 @@ fun DashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            modifier = Modifier.size(ComponentSize.buttonHeightLg),
-                            shape = RoundedCornerShape(CornerRadius.md),
-                            color = PrimaryGreen.copy(alpha = 0.1f),
-                            border = BorderStroke(1.5.dp, PrimaryGreen.copy(alpha = 0.2f))
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = fullName.firstOrNull()?.toString()?.uppercase() ?: "?",
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = PrimaryGreen,
-                                    fontWeight = FontWeight.Black
-                                )
-                            }
-                        }
+                        UserAvatar(
+                            name = fullName,
+                            photoUrl = photoUrl,
+                            size = ComponentSize.avatarLg,
+                            borderColor = PrimaryGreen,
+                            backgroundColor = PrimaryGreen.copy(alpha = 0.1f)
+                        )
                         Spacer(modifier = Modifier.width(Spacing.lg))
                         Column {
                             Text(
@@ -119,7 +119,7 @@ fun DashboardScreen(
                     IconButton(
                         onClick = onLogout,
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(ComponentSize.touchTargetMin)
                             .clip(CircleShape)
                             .background(AlertRed.copy(alpha = 0.1f))
                     ) {
@@ -156,7 +156,7 @@ fun DashboardScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .navigationBarsPadding()
-                            .padding(Spacing.xl)
+                            .padding(horizontal = config.horizontalPadding, vertical = Spacing.xl)
                             .height(ComponentSize.buttonHeightXl),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = Spacing.sm)
                     ) {
@@ -179,21 +179,28 @@ fun DashboardScreen(
             }
         }
     ) { paddingValues ->
-        LazyColumn(
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(config.columnCount),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-            contentPadding = PaddingValues(start = Spacing.xl, end = Spacing.xl, top = Spacing.sm, bottom = 120.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+            contentPadding = PaddingValues(
+                start = config.horizontalPadding, 
+                end = config.horizontalPadding, 
+                top = Spacing.sm, 
+                bottom = 120.dp
+            )
         ) {
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 SearchBar(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it }
                 )
             }
 
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     text = "AVAILABLE ROUTES",
                     style = MaterialTheme.typography.labelLarge.copy(
@@ -206,7 +213,7 @@ fun DashboardScreen(
             }
 
             if (filteredRoutes.isEmpty()) {
-                item {
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     EmptyState(query = searchQuery)
                 }
             }
