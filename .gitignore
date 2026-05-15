@@ -1,18 +1,23 @@
+## Android / IntelliJ ##
 *.iml
 .gradle
-/local.properties
 /.idea/
 .DS_Store
-/build
 /captures
 .externalNativeBuild
 .cxx
 
-# Security: Never commit these files
+# Generated build outputs — do not commit
+/build
+app/build/
+
+# Security: Never commit real credentials
 google-services.json
 *.jks
 *.keystore
+
+# Local machine config
 local.properties
 
-# Performance
+# Kotlin build cache
 .kotlin/
